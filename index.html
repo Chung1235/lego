@@ -1,0 +1,1668 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>레고 조립 웹사이트</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+
+    body {
+      font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f6f4ef;
+      color: #171717;
+      line-height: 1.6;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 48px;
+      background: rgba(246, 244, 239, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(0,0,0,0.08);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      height: 40px;
+    }
+
+    .logo-img {
+      height: 36px;
+      width: auto;
+      display: block;
+    }
+
+    nav { display: flex; gap: 12px; font-size: 14px; font-weight: 800; }
+    nav button {
+      border: 1px solid rgba(0,0,0,0.08);
+      background: #fff;
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    nav button.active { background: #171717; color: #fff; }
+
+    .page { display: none; min-height: calc(100vh - 73px); padding: 72px 48px; }
+    .page.active { display: block; }
+
+    .home {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 56px;
+      min-height: calc(100vh - 73px);
+      padding: 72px 48px;
+    }
+    .home.active { display: grid; }
+
+    .small-label {
+      display: inline-flex;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+    }
+
+    h1 {
+      font-size: clamp(48px, 7vw, 92px);
+      line-height: 0.95;
+      letter-spacing: -0.08em;
+      margin-bottom: 28px;
+    }
+
+    h2 {
+      font-size: clamp(34px, 4vw, 58px);
+      line-height: 1.05;
+      letter-spacing: -0.06em;
+      margin-bottom: 14px;
+    }
+
+    h3 { font-size: 26px; letter-spacing: -0.04em; margin-bottom: 10px; }
+    p { color: #555; }
+
+    .home p { max-width: 560px; font-size: 20px; margin-bottom: 34px; }
+
+    .button-row { display: flex; gap: 14px; flex-wrap: wrap; }
+    .btn {
+      border: none;
+      padding: 15px 22px;
+      border-radius: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      font-size: 15px;
+    }
+    .btn.primary { background: #e53935; color: #fff; }
+    .btn.secondary { background: #fff; color: #111; border: 1px solid rgba(0,0,0,0.1); }
+    .btn.dark { background: #171717; color: #fff; }
+
+    .hero-visual {
+      position: relative;
+      height: 480px;
+      border-radius: 36px;
+      background: linear-gradient(140deg, #ffffff, #ece8df);
+      box-shadow: 0 30px 80px rgba(0,0,0,0.12);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+    }
+
+    .brick-stage {
+      position: relative;
+      width: 350px;
+      height: 270px;
+      transform: rotateX(58deg) rotateZ(-35deg);
+      transform-style: preserve-3d;
+    }
+
+    .brick, .step-brick, .mini-brick {
+      position: absolute;
+      border-radius: 10px;
+      box-shadow: inset -8px -8px 0 rgba(0,0,0,0.14), 18px 20px 26px rgba(0,0,0,0.18);
+    }
+
+    .brick { width: 110px; height: 58px; }
+    .brick::before, .brick::after,
+    .step-brick::before, .step-brick::after {
+      content: "";
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      top: 12px;
+      background: rgba(255,255,255,0.32);
+      box-shadow: inset -4px -4px 0 rgba(0,0,0,0.12);
+    }
+    .brick::before, .step-brick::before { left: 18px; }
+    .brick::after, .step-brick::after { right: 18px; }
+
+    .red { background: #e53935; left: 80px; top: 118px; }
+    .yellow { background: #f7c948; left: 170px; top: 72px; }
+    .blue { background: #2f6fe4; left: 130px; top: 20px; }
+    .green { background: #36a852; left: 40px; top: 68px; }
+    .white { background: #fff; left: 190px; top: 126px; }
+
+    .floating-label {
+      position: absolute;
+      right: 28px;
+      bottom: 28px;
+      padding: 14px 18px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.9);
+      font-weight: 900;
+      box-shadow: 0 14px 28px rgba(0,0,0,0.12);
+    }
+
+    .page-head { margin-bottom: 34px; max-width: 760px; }
+    .page-head p { font-size: 18px; }
+
+    .build-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr 310px;
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .panel {
+      background: #fff;
+      border-radius: 30px;
+      padding: 24px;
+      box-shadow: 0 22px 48px rgba(0,0,0,0.08);
+    }
+
+    .tool-list { display: grid; gap: 12px; margin-top: 18px; }
+    .tool-btn {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid rgba(0,0,0,0.1);
+      background: #f8f8f8;
+      padding: 14px 15px;
+      border-radius: 16px;
+      cursor: pointer;
+      font-weight: 900;
+    }
+    .tool-btn.active { background: #171717; color: #fff; }
+
+    .color-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+    .color-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 3px solid #fff;
+      box-shadow: 0 0 0 1px rgba(0,0,0,0.12);
+      cursor: pointer;
+    }
+    .color-dot.active { box-shadow: 0 0 0 4px #171717; }
+
+    .build-board {
+      position: relative;
+      min-height: 620px;
+      border-radius: 34px;
+      background: #fff;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.1);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+    }
+
+    #threeViewer {
+      width: 100%;
+      height: 620px;
+      border-radius: 34px;
+      overflow: hidden;
+      background: #eeeeee;
+    }
+
+    #manualThreeViewer {
+      width: 100%;
+      height: 620px;
+      border-radius: 34px;
+      overflow: hidden;
+      background: #eeeeee;
+    }
+
+    #homeThreeViewer {
+      width: 100%;
+      height: 100%;
+      border-radius: 36px;
+      overflow: hidden;
+      background: #eeeeee;
+    }
+
+    .hero-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 3;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 1px solid rgba(0,0,0,0.12);
+      background: rgba(255,255,255,0.9);
+      font-size: 24px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.12);
+    }
+
+    .hero-arrow.left { left: 22px; }
+    .hero-arrow.right { right: 22px; }
+
+    .model-counter {
+      position: absolute;
+      left: 28px;
+      bottom: 28px;
+      z-index: 3;
+      padding: 14px 18px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.9);
+      font-weight: 900;
+      box-shadow: 0 14px 28px rgba(0,0,0,0.12);
+    }
+
+    .timeline-box {
+      margin-top: 18px;
+      padding: 18px;
+      background: #f6f4ef;
+      border-radius: 22px;
+    }
+
+    .timeline-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .timeline-row input[type="range"] {
+      flex: 1;
+    }
+
+    .small-btn {
+      border: 1px solid rgba(0,0,0,0.1);
+      background: #fff;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .grid-board {
+      position: relative;
+      width: 520px;
+      height: 390px;
+      background-image:
+        linear-gradient(rgba(0,0,0,0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,0,0,0.07) 1px, transparent 1px);
+      background-size: 52px 52px;
+      border: 1px solid rgba(0,0,0,0.08);
+      border-radius: 22px;
+      transform: rotateX(58deg) rotateZ(-35deg);
+      transform-style: preserve-3d;
+      cursor: crosshair;
+    }
+
+    .placed-brick {
+      position: absolute;
+      height: 42px;
+      border-radius: 9px;
+      box-shadow: inset -7px -7px 0 rgba(0,0,0,0.14), 12px 16px 18px rgba(0,0,0,0.18);
+    }
+    .placed-brick::before, .placed-brick::after {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      top: 10px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.28);
+      box-shadow: inset -3px -3px 0 rgba(0,0,0,0.12);
+    }
+    .placed-brick::before { left: 13px; }
+    .placed-brick::after { right: 13px; }
+
+    .board-note {
+      position: absolute;
+      left: 26px;
+      bottom: 26px;
+      padding: 13px 16px;
+      border-radius: 16px;
+      background: #f6f4ef;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .parts-list {
+      margin-top: 18px;
+      display: grid;
+      gap: 10px;
+      max-height: 220px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    #manualOrderList {
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    #partsList {
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .part-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #f6f4ef;
+      font-weight: 800;
+    }
+
+    .brick-info { margin-top: 22px; display: grid; gap: 12px; }
+    .info-card { padding: 14px; background: #f6f4ef; border-radius: 16px; }
+    .info-card strong { display: block; margin-bottom: 4px; }
+
+    .manual-layout {
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .viewer-box {
+      position: relative;
+      min-height: 620px;
+      border-radius: 34px;
+      background: #fff;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.1);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .fake-model-space {
+      width: 420px;
+      height: 320px;
+      position: relative;
+      transform: rotateX(58deg) rotateZ(-38deg);
+      transform-style: preserve-3d;
+      transition: transform 0.5s ease;
+    }
+    .viewer-box:hover .fake-model-space { transform: rotateX(54deg) rotateZ(-20deg) scale(1.04); }
+
+    .step-brick {
+      width: 116px;
+      height: 62px;
+      opacity: 0.22;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .s1 { background: #2f6fe4; left: 105px; top: 160px; }
+    .s2 { background: #36a852; left: 205px; top: 110px; }
+    .s3 { background: #e53935; left: 64px; top: 108px; }
+    .s4 { background: #f7c948; left: 160px; top: 60px; }
+    .s5 { background: #fff; left: 250px; top: 160px; }
+    .show-1 .s1,
+    .show-2 .s1, .show-2 .s2,
+    .show-3 .s1, .show-3 .s2, .show-3 .s3,
+    .show-4 .s1, .show-4 .s2, .show-4 .s3, .show-4 .s4,
+    .show-5 .s1, .show-5 .s2, .show-5 .s3, .show-5 .s4, .show-5 .s5 { opacity: 1; }
+    .new { outline: 5px solid rgba(229,57,53,0.35); transform: translateY(-8px); }
+
+    .steps { display: grid; gap: 12px; margin: 18px 0 26px; }
+    .step-btn {
+      display: flex;
+      justify-content: space-between;
+      border: 1px solid rgba(0,0,0,0.1);
+      background: #f8f8f8;
+      padding: 15px 16px;
+      border-radius: 16px;
+      cursor: pointer;
+      font-weight: 900;
+    }
+    .step-btn.active { background: #171717; color: #fff; }
+
+    .info-box { background: #f6f4ef; border-radius: 22px; padding: 18px; }
+    .info-box strong { display: block; margin-bottom: 8px; }
+
+    .current-selection {
+      margin-top: 18px;
+      padding: 14px;
+      background: #171717;
+      color: #fff;
+      border-radius: 16px;
+    }
+    .current-selection strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+    .current-selection p {
+      color: #fff;
+      font-size: 13px;
+    }
+    .hint-text {
+      margin-top: 8px;
+      color: #777;
+      font-size: 13px;
+    }
+
+
+
+    .stage-label {
+      margin-top: 8px;
+      color: #e53935;
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .stage-divider {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #171717;
+      color: #fff;
+      font-weight: 900;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+    }
+
+    .stage-divider:hover {
+      background: #2a2a2a;
+    }
+
+    .stage-divider .stage-arrow {
+      font-size: 12px;
+      opacity: 0.85;
+    }
+
+    .stage-part.is-collapsed {
+      display: none;
+    }
+
+    @media (max-width: 1000px) {
+      header, .page, .home { padding-left: 24px; padding-right: 24px; }
+      .home, .build-layout, .manual-layout { grid-template-columns: 1fr; }
+      nav { gap: 6px; }
+      nav button { padding: 8px 10px; }
+      .grid-board { width: 420px; height: 320px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo"><img src="images/lego-logo.png" alt="LEGO" class="logo-img"></div>
+    <nav>
+      <button id="navHome" class="active" onclick="showPage('home')">처음</button>
+      <button id="navBuild" onclick="showPage('build')">조립하기</button>
+      <button id="navManual" onclick="showPage('manual')">설명서 보기</button>
+    </nav>
+  </header>
+
+  <main id="home" class="home active">
+    <div>
+      <h1>레고<br />조립<br />웹사이트</h1>
+      <p>
+        3D 레고 조립 설명서
+      </p>
+      <div class="button-row">
+        <button class="btn primary" onclick="showPresetManual()">설명서 보기</button>
+        <button id="deleteSavedPresetBtn" class="btn secondary" onclick="deleteCurrentSavedPreset()" style="display:none;">저장한 완성품 삭제</button>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <button class="hero-arrow left" onclick="changeHomePreset(-1)">‹</button>
+      <div id="homeThreeViewer"></div>
+      <button class="hero-arrow right" onclick="changeHomePreset(1)">›</button>
+      <div class="floating-label" id="homePresetTitle">카네이션</div>
+    </div>
+  </main>
+
+  <section id="build" class="page">
+    <div class="page-head">
+      <h2>조립하기</h2>
+      <p>브릭을 직접 조립할 수 있습니다.</p>
+    </div>
+
+    <div class="build-layout">
+      <aside class="panel">
+        <h3>브릭 선택</h3>
+
+        <div class="tool-list">
+          <button class="tool-btn active" onclick="selectBrick('2x2 Brick', 104, this)">2x2 Brick</button>
+          <button class="tool-btn" onclick="selectBrick('2x4 Brick', 208, this)">2x4 Brick</button>
+          <button class="tool-btn" onclick="selectBrick('1x2 Plate', 104, this)">1x2 Plate</button>
+          <button class="tool-btn" onclick="selectBrick('2x2 Tile', 104, this)">2x2 Tile</button>
+        </div>
+
+        <h3 style="margin-top:28px;">색 선택</h3>
+        <div class="color-row">
+          <button class="color-dot active" style="background:#e53935" onclick="selectColor('#e53935', 'Red', this)"></button>
+          <button class="color-dot" style="background:#2f6fe4" onclick="selectColor('#2f6fe4', 'Blue', this)"></button>
+          <button class="color-dot" style="background:#f7c948" onclick="selectColor('#f7c948', 'Yellow', this)"></button>
+          <button class="color-dot" style="background:#ffffff" onclick="selectColor('#ffffff', 'White', this)"></button>
+        </div>
+
+        <div class="current-selection">
+          <strong>현재 선택</strong>
+          <p id="selectedBrickStatus">2x2 Brick / Red</p>
+        </div>
+        <p class="hint-text">
+          선택된 브릭 버튼을 다시 누르면 선택이 해제됩니다.<br>
+          브릭을 선택하지 않은 상태에서 브릭을 클릭하면 해당 브릭이 삭제됩니다.<br>
+          R 키로 브릭을 회전할 수 있습니다.
+        </p>
+
+        <h3 style="margin-top:28px;">배치 기준</h3>
+        <div class="tool-list">
+          <button id="placementAutoBtn" class="tool-btn active" onclick="setPlacementMode('auto')">자동 쌓기</button>
+          <button id="placementFloorBtn" class="tool-btn" onclick="setPlacementMode('floor')">바닥에 놓기</button>
+          <button id="placementGapBtn" class="tool-btn" onclick="setPlacementMode('gap')">빈틈에 넣기</button>
+        </div>
+        <p class="hint-text" id="placementModeText">현재: 자동 쌓기</p>
+      </aside>
+
+      <div class="build-board">
+        <div id="threeViewer"></div>
+        <div class="board-note">좌클릭 이동 / 휠 확대 / 우클릭 회전</div>
+      </div>
+
+      <aside class="panel">
+        <h3>필요한 브릭</h3>
+        <div id="partsList" class="parts-list">
+          <div class="part-item"><span>아직 없습니다</span><span>0</span></div>
+        </div>
+        <button class="btn dark" style="margin-top:22px; width:100%;" onclick="clearBoard()">전체 지우기</button>
+        <button class="btn secondary" style="margin-top:10px; width:100%;" onclick="copyPartsList()">부품 목록 복사</button>
+        <button class="btn primary" style="margin-top:10px; width:100%;" onclick="uploadBuildToManual()">설명서로 업로드</button>
+        <button class="btn secondary" style="margin-top:10px; width:100%;" onclick="saveBuildAsPreset()">완성품으로 저장</button>
+      </aside>
+    </div>
+  </section>
+
+  <section id="manual" class="page">
+    <div class="page-head">
+      <h2>설명서 보기</h2>
+      <p>조립하기에서 만든 작품을 순서대로 확인할 수 있습니다.</p>
+    </div>
+
+    <div class="manual-layout">
+      <div class="viewer-box">
+        <div id="manualThreeViewer"></div>
+      </div>
+
+      <aside class="panel">
+        <h3>조립 타임라인</h3>
+        <p>슬라이더를 움직이면 조립 과정을 확인할 수 있습니다.</p>
+        <button class="btn secondary" style="margin-top:14px; width:100%;" onclick="showPage('build')">직접 조립하기</button>
+
+        <div class="timeline-box">
+          <strong id="manualStepLabel">0 / 0</strong>
+          <div id="manualStageLabel" class="stage-label"></div>
+          <div class="timeline-row">
+            <button class="small-btn" onclick="moveManualStep(-1)">이전</button>
+            <input id="manualTimeline" type="range" min="0" max="0" value="0" oninput="setManualStep(Number(this.value))" />
+            <button class="small-btn" onclick="moveManualStep(1)">다음</button>
+          </div>
+        </div>
+
+        <div class="info-box" style="margin-top:18px;">
+          <strong>현재 추가된 브릭</strong>
+          <p id="manualCurrentPart">아직 조립 순서가 없습니다</p>
+        </div>
+
+        <div class="info-box" style="margin-top:18px;">
+          <strong>조립 순서</strong>
+          <div id="manualOrderList" class="parts-list">
+            <div class="part-item"><span>아직 없습니다</span><span>0</span></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+    const brickLibrary = {
+      '2x2 Brick': { type: '2x2 Brick', file: 'models/2x2_brick.glb', width: 2, depth: 2, height: 1, canSupport: true },
+      '2x4 Brick': { type: '2x4 Brick', file: 'models/2x4_brick.glb', width: 4, depth: 2, height: 1, canSupport: true },
+      '1x2 Plate': { type: '1x2 Plate', file: 'models/1x2_plate.glb', width: 2, depth: 1, height: 0.35, canSupport: true },
+      '2x2 Tile': { type: '2x2 Tile', file: 'models/2x2_tile.glb', width: 2, depth: 2, height: 0.35, canSupport: false }
+    };
+
+    const presetModelRaw = [
+      ['2x2 Brick','Red','#e53935',0,5,10,0,1,true], ['2x2 Brick','Red','#e53935',0,3,9,0,1,true],
+      ['2x2 Brick','Red','#e53935',0,0,5,0,1,true], ['2x2 Brick','Red','#e53935',0,5,0,0,1,true],
+      ['2x2 Brick','Red','#e53935',0,10,5,0,1,true], ['2x2 Brick','Red','#e53935',0,7,9,0,1,true],
+      ['2x2 Brick','Red','#e53935',0,9,7,0,1,true], ['2x2 Brick','Red','#e53935',0,9,3,0,1,true],
+      ['2x2 Brick','Red','#e53935',0,7,1,0,1,true], ['2x2 Brick','Red','#e53935',0,1,3,0,1,true],
+      ['2x2 Brick','Red','#e53935',0,3,1,0,1,true], ['2x2 Brick','Red','#e53935',0,1,7,0,1,true],
+      ['2x2 Brick','Red','#e53935',0,2,5,0,1,true], ['2x2 Brick','Red','#e53935',0,3,7,0,1,true],
+      ['2x2 Brick','Red','#e53935',0,5,8,0,1,true], ['2x2 Brick','Red','#e53935',0,7,7,0,1,true],
+      ['2x2 Brick','Red','#e53935',0,8,5,0,1,true], ['2x2 Brick','Red','#e53935',0,7,3,0,1,true],
+      ['2x2 Brick','Red','#e53935',0,5,2,0,1,true], ['2x2 Brick','Red','#e53935',0,3,3,0,1,true],
+      ['2x2 Brick','Red','#e53935',0,5,5,0,1,true],
+      ['1x2 Plate','Yellow','#f7c948',0,5,4,0,0.35,true], ['1x2 Plate','Yellow','#f7c948',0,5,7,0,0.35,true],
+      ['1x2 Plate','Yellow','#f7c948',90,7,5,0,0.35,true], ['1x2 Plate','Yellow','#f7c948',90,4,5,0,0.35,true],
+      ['2x2 Tile','Red','#e53935',0,5,8,1,0.35,false], ['2x2 Tile','Red','#e53935',0,7,7,1,0.35,false],
+      ['2x2 Tile','Red','#e53935',0,8,5,1,0.35,false], ['2x2 Tile','Red','#e53935',0,7,3,1,0.35,false],
+      ['2x2 Tile','Red','#e53935',0,5,2,1,0.35,false], ['2x2 Tile','Red','#e53935',0,3,3,1,0.35,false],
+      ['2x2 Tile','Red','#e53935',0,2,5,1,0.35,false], ['2x2 Tile','Red','#e53935',0,3,7,1,0.35,false],
+      ['1x2 Plate','Red','#e53935',0,3,9,1,0.35,true], ['1x2 Plate','Red','#e53935',0,5,10,1,0.35,true],
+      ['1x2 Plate','Red','#e53935',0,7,9,1,0.35,true], ['1x2 Plate','Red','#e53935',0,7,2,1,0.35,true],
+      ['1x2 Plate','Red','#e53935',0,5,1,1,0.35,true], ['1x2 Plate','Red','#e53935',0,3,2,1,0.35,true],
+      ['1x2 Plate','Red','#e53935',90,9,7,1,0.35,true], ['1x2 Plate','Red','#e53935',90,10,5,1,0.35,true],
+      ['1x2 Plate','Red','#e53935',90,9,3,1,0.35,true], ['1x2 Plate','Red','#e53935',90,2,7,1,0.35,true],
+      ['1x2 Plate','Red','#e53935',90,1,5,1,0.35,true], ['1x2 Plate','Red','#e53935',90,2,3,1,0.35,true],
+      ['2x2 Tile','Red','#e53935',0,7,8,1.35,0.35,false], ['2x2 Tile','Red','#e53935',0,5,9,1.35,0.35,false],
+      ['2x2 Tile','Red','#e53935',0,3,8,1.35,0.35,false], ['2x2 Tile','Red','#e53935',0,9,5,1.35,0.35,false],
+      ['2x2 Tile','Red','#e53935',0,7,2,1.35,0.35,false], ['2x2 Tile','Red','#e53935',0,5,1,1.35,0.35,false],
+      ['2x2 Tile','Red','#e53935',0,3,2,1.35,0.35,false], ['2x2 Tile','Red','#e53935',0,1,5,1.35,0.35,false],
+      ['1x2 Plate','Red','#e53935',0,1,7,1.35,0.35,true], ['1x2 Plate','Red','#e53935',0,1,4,1.35,0.35,true],
+      ['1x2 Plate','Red','#e53935',0,9,4,1.35,0.35,true], ['1x2 Plate','Red','#e53935',0,9,7,1.35,0.35,true],
+      ['1x2 Plate','Red','#e53935',0,7,10,1,0.35,true], ['1x2 Plate','Red','#e53935',0,3,10,1,0.35,true],
+      ['1x2 Plate','Red','#e53935',0,3,1,1,0.35,true], ['1x2 Plate','Red','#e53935',0,7,1,1,0.35,true],
+      ['2x2 Tile','Red','#e53935',0,9,3,1.7,0.35,false], ['2x2 Tile','Red','#e53935',0,9,7,1.7,0.35,false],
+      ['2x2 Tile','Red','#e53935',0,1,7,1.7,0.35,false], ['2x2 Tile','Red','#e53935',0,1,3,1.7,0.35,false],
+      ['1x2 Plate','Red','#e53935',0,3,1,1.35,0.35,true], ['1x2 Plate','Red','#e53935',0,7,1,1.35,0.35,true],
+      ['1x2 Plate','Red','#e53935',0,7,10,1.35,0.35,true], ['1x2 Plate','Red','#e53935',0,3,10,1.35,0.35,true],
+      ['2x2 Tile','Red','#e53935',0,3,9,1.7,0.35,false], ['2x2 Tile','Red','#e53935',0,7,9,1.7,0.35,false],
+      ['2x2 Tile','Red','#e53935',0,7,1,1.7,0.35,false], ['2x2 Tile','Red','#e53935',0,3,1,1.7,0.35,false],
+      ['2x2 Tile','Yellow','#f7c948',0,5,5,1,0.35,false]
+    ];
+
+    const presetModel2Raw = [["2x2 Brick","Red","#e53935",0,5,5,0,1,true],["2x2 Brick","Red","#e53935",0,5,6,1,1,true],["2x2 Brick","Red","#e53935",0,5,4,1,1,true],["2x2 Brick","Red","#e53935",0,5,3,2,1,true],["2x2 Brick","Red","#e53935",0,5,2,3,1,true],["2x2 Brick","Red","#e53935",0,5,7,2,1,true],["2x2 Brick","Red","#e53935",0,5,8,3,1,true],["2x2 Brick","Red","#e53935",0,5,1,4,1,true],["2x2 Brick","Red","#e53935",0,5,9,4,1,true],["2x2 Brick","Red","#e53935",0,5,2,5,1,true],["2x2 Brick","Red","#e53935",0,5,5,2,1,true],["2x2 Brick","Red","#e53935",0,5,4,3,1,true],["2x2 Brick","Red","#e53935",0,5,6,3,1,true],["2x4 Brick","Red","#e53935",90,5,3,4,1,true],["2x2 Brick","Red","#e53935",0,5,7,4,1,true],["2x2 Brick","Red","#e53935",0,5,8,5,1,true],["2x2 Brick","Red","#e53935",0,5,4,5,1,true],["2x2 Brick","Red","#e53935",0,5,6,5,1,true],["2x2 Brick","Red","#e53935",0,5,3,6,1,true],["2x2 Brick","Red","#e53935",0,5,7,6,1,true],["1x2 Plate","Red","#e53935",0,5,5,6,0.35,true],["1x2 Plate","Red","#e53935",0,5,6,6,0.35,true]];
+
+    const GRID_SIZE = 12;
+    const GRID_HALF = GRID_SIZE / 2;
+    const loader = new GLTFLoader();
+    const modelTemplates = {};
+
+    let selectedBrick = { ...brickLibrary['2x2 Brick'] };
+    let selectedRotation = 0;
+    let placementMode = 'auto';
+    let brickBuildMode = true;
+    let selectedColor = { name: 'Red', value: '#e53935' };
+    let placedParts = [];
+    let manualParts = [];
+    let columnHeights = new Map();
+    let placedBrickObjects = [];
+    let brickTemplate = null;
+    let ghostBrick = null;
+    let lastGhostCell = null;
+    let pointerDownPosition = null;
+    let currentManualStep = 0;
+    let manualStageMode = 'main';
+    const collapsedStages = {};
+    let currentPresetIndex = 0;
+    let savedModels = [];
+    let presetKeys = ['main', 'second'];
+    let presetLabels = ['완성품 1 / 2', '완성품 2 / 2'];
+    let presetTitles = ['카네이션', '하트'];
+    const SAVED_MODELS_STORAGE_KEY = 'legoSavedModelsV1';
+
+    const buildViewer = document.getElementById('threeViewer');
+    const manualViewer = document.getElementById('manualThreeViewer');
+    const homeViewer = document.getElementById('homeThreeViewer');
+
+    const buildScene = new THREE.Scene();
+    const manualScene = new THREE.Scene();
+    const homeScene = new THREE.Scene();
+    buildScene.background = new THREE.Color(0xeeeeee);
+    manualScene.background = new THREE.Color(0xeeeeee);
+    homeScene.background = new THREE.Color(0xeeeeee);
+
+    const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 1000);
+    camera.position.set(6, 5, 7);
+    const manualCamera = new THREE.PerspectiveCamera(45, 1, 0.1, 1000);
+    manualCamera.position.set(8, 7, 8);
+    const homeCamera = new THREE.PerspectiveCamera(45, 1, 0.1, 1000);
+    homeCamera.position.set(8, 7, 8);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    const manualRenderer = new THREE.WebGLRenderer({ antialias: true });
+    const homeRenderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    manualRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    homeRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    buildViewer.appendChild(renderer.domElement);
+    manualViewer.appendChild(manualRenderer.domElement);
+    homeViewer.appendChild(homeRenderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE };
+
+    const manualControls = new OrbitControls(manualCamera, manualRenderer.domElement);
+    manualControls.enableDamping = true;
+    manualControls.dampingFactor = 0.08;
+    manualControls.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE };
+
+    const homeControls = new OrbitControls(homeCamera, homeRenderer.domElement);
+    homeControls.enableDamping = true;
+    homeControls.dampingFactor = 0.08;
+    homeControls.enableZoom = false;
+    homeControls.enablePan = false;
+
+    const raycaster = new THREE.Raycaster();
+    const mouse = new THREE.Vector2();
+    const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+    const intersectionPoint = new THREE.Vector3();
+    const manualObjects = [];
+    const homeObjects = [];
+
+    function addBasicLights(scene) {
+      scene.add(new THREE.AmbientLight(0xffffff, 1.8));
+      const main = new THREE.DirectionalLight(0xffffff, 2.5);
+      main.position.set(5, 8, 5);
+      scene.add(main);
+      const fill = new THREE.DirectionalLight(0xffffff, 1.2);
+      fill.position.set(-5, 4, -5);
+      scene.add(fill);
+    }
+
+    addBasicLights(buildScene);
+    addBasicLights(manualScene);
+    addBasicLights(homeScene);
+    buildScene.add(new THREE.GridHelper(12, 12, 0x999999, 0xcccccc));
+    manualScene.add(new THREE.GridHelper(12, 12, 0x999999, 0xcccccc));
+
+    buildViewer.addEventListener('contextmenu', event => event.preventDefault());
+    manualViewer.addEventListener('contextmenu', event => event.preventDefault());
+    homeViewer.addEventListener('contextmenu', event => event.preventDefault());
+
+    function showPage(pageName) {
+      document.querySelectorAll('.page, .home').forEach(page => page.classList.remove('active'));
+      document.getElementById(pageName).classList.add('active');
+
+      document.querySelectorAll('nav button').forEach(button => button.classList.remove('active'));
+      if (pageName === 'home') document.getElementById('navHome').classList.add('active');
+      if (pageName === 'build') document.getElementById('navBuild').classList.add('active');
+      if (pageName === 'manual') document.getElementById('navManual').classList.add('active');
+
+      setTimeout(resizeThreeViewer, 50);
+    }
+
+    function getCurrentPresetKey() {
+      return presetKeys[currentPresetIndex];
+    }
+
+    function showPresetManual() {
+      const key = getCurrentPresetKey();
+      manualParts = cloneStoredParts(presetModels[key]);
+      manualStageMode = key;
+      currentManualStep = manualParts.length;
+      updateManualTimeline();
+      showPage('manual');
+    }
+
+    function changeHomePreset(direction) {
+      currentPresetIndex = (currentPresetIndex + direction + presetKeys.length) % presetKeys.length;
+      updateHomePresetLabel();
+      renderHomePreset();
+    }
+
+    function updateHomePresetLabel() {
+      const label = document.getElementById('homePresetLabel');
+      const title = document.getElementById('homePresetTitle');
+      const deleteBtn = document.getElementById('deleteSavedPresetBtn');
+      const currentKey = getCurrentPresetKey();
+
+      if (label) label.textContent = presetLabels[currentPresetIndex];
+      if (title) title.textContent = presetTitles[currentPresetIndex];
+      if (deleteBtn) deleteBtn.style.display = currentKey.startsWith('saved-') ? 'inline-flex' : 'none';
+    }
+
+    function uploadBuildToManual() {
+      if (placedParts.length === 0) {
+        alert('업로드할 조립물이 없습니다. 먼저 브릭을 배치해 주십시오.');
+        return;
+      }
+      manualParts = placedParts.map(part => storedCopy(part));
+      manualStageMode = 'custom';
+      currentManualStep = manualParts.length;
+      updateManualTimeline();
+      showPage('manual');
+    }
+
+    function createStoredPartFromRaw(item, index) {
+      const [type, color, colorValue, rotation, cellX, cellZ, y, height, canSupport] = item;
+      const cellPositions = getCellPositionsForType(type, rotation, cellX, cellZ);
+      const cells = cellPositions.map(cell => cellKey(cell.x, cell.z));
+      return {
+        id: 'preset-' + index,
+        type, color, colorValue, rotation, cellX, cellZ, y, height, canSupport,
+        cells, cellPositions
+      };
+    }
+
+    function storedCopy(part) {
+      return {
+        id: part.id || Date.now().toString() + Math.random().toString(16).slice(2),
+        type: part.type,
+        color: part.color,
+        colorValue: part.colorValue,
+        rotation: part.rotation || 0,
+        cellX: part.cellX,
+        cellZ: part.cellZ,
+        y: part.y,
+        height: part.height,
+        canSupport: part.canSupport,
+        cells: [...part.cells],
+        cellPositions: part.cellPositions.map(cell => ({ x: cell.x, z: cell.z }))
+      };
+    }
+
+    function cloneStoredParts(parts) {
+      return parts.map(part => storedCopy(part));
+    }
+
+    function getFootprintForType(type, rotation) {
+      const base = brickLibrary[type];
+      if (!base) return { width: 2, depth: 2 };
+      const rotated = (rotation || 0) % 180 !== 0;
+      return { width: rotated ? base.depth : base.width, depth: rotated ? base.width : base.depth };
+    }
+
+    function getCellPositionsForType(type, rotation, cellX, cellZ) {
+      const footprint = getFootprintForType(type, rotation);
+      const cells = [];
+      for (let x = 0; x < footprint.width; x++) {
+        for (let z = 0; z < footprint.depth; z++) {
+          cells.push({ x: cellX + x, z: cellZ + z });
+        }
+      }
+      return cells;
+    }
+
+    const presetModels = {
+      main: presetModelRaw.map((item, index) => createStoredPartFromRaw(item, index)),
+      second: presetModel2Raw.map((item, index) => createStoredPartFromRaw(item, index))
+    };
+
+    function getSafeStoredParts(parts) {
+      return parts.map(part => storedCopy(part));
+    }
+
+    function loadSavedModels() {
+      try {
+        const raw = localStorage.getItem(SAVED_MODELS_STORAGE_KEY);
+        savedModels = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(savedModels)) savedModels = [];
+      } catch (error) {
+        console.warn('저장된 완성품을 불러오지 못했습니다:', error);
+        savedModels = [];
+      }
+
+      rebuildSavedPresetList();
+    }
+
+    function rebuildSavedPresetList() {
+      Object.keys(presetModels).forEach(key => {
+        if (key.startsWith('saved-')) delete presetModels[key];
+      });
+
+      presetKeys.splice(2);
+      presetLabels.splice(2);
+      presetTitles.splice(2);
+
+      savedModels.forEach((model, index) => {
+        if (!model || !Array.isArray(model.parts)) return;
+        const key = 'saved-' + index;
+        presetModels[key] = cloneStoredParts(model.parts);
+        presetKeys.push(key);
+        presetLabels.push('저장 완성품 ' + (index + 1));
+        presetTitles.push(model.title || '저장 완성품 ' + (index + 1));
+      });
+
+      if (currentPresetIndex >= presetKeys.length) {
+        currentPresetIndex = Math.max(0, presetKeys.length - 1);
+      }
+    }
+
+    function persistSavedModels() {
+      try {
+        localStorage.setItem(SAVED_MODELS_STORAGE_KEY, JSON.stringify(savedModels));
+      } catch (error) {
+        console.error('완성품 저장 실패:', error);
+        alert('브라우저 저장소에 저장하지 못했습니다. 저장 공간이나 브라우저 설정을 확인해 주십시오.');
+      }
+    }
+
+    function saveBuildAsPreset() {
+      if (placedParts.length === 0) {
+        alert('저장할 조립물이 없습니다. 먼저 브릭을 배치해 주십시오.');
+        return;
+      }
+
+      const defaultTitle = '내 완성품 ' + (savedModels.length + 1);
+      const titleInput = prompt('완성품 제목을 입력해 주십시오.', defaultTitle);
+      if (titleInput === null) return;
+
+      const title = titleInput.trim() || defaultTitle;
+      const parts = getSafeStoredParts(placedParts);
+      savedModels.push({ title, parts });
+      persistSavedModels();
+      rebuildSavedPresetList();
+
+      currentPresetIndex = presetKeys.length - 1;
+      updateHomePresetLabel();
+      renderHomePreset();
+      showPage('home');
+      alert('완성품으로 저장되었습니다: ' + title);
+    }
+
+    function deleteCurrentSavedPreset() {
+      const key = getCurrentPresetKey();
+      if (!key.startsWith('saved-')) {
+        alert('기본 완성품은 삭제할 수 없습니다. 직접 저장한 완성품만 삭제할 수 있습니다.');
+        return;
+      }
+
+      const savedIndex = Number(key.replace('saved-', ''));
+      const target = savedModels[savedIndex];
+      if (!target) return;
+
+      const ok = confirm('저장한 완성품 "' + target.title + '"을 삭제하시겠습니까?');
+      if (!ok) return;
+
+      const previousIndex = currentPresetIndex;
+      savedModels.splice(savedIndex, 1);
+      persistSavedModels();
+      rebuildSavedPresetList();
+
+      currentPresetIndex = Math.min(previousIndex, presetKeys.length - 1);
+      updateHomePresetLabel();
+      renderHomePreset();
+      alert('삭제되었습니다: ' + target.title);
+    }
+
+    function resizeThreeViewer() {
+      resizeRenderer(buildViewer, renderer, camera, 800, 620);
+      resizeRenderer(manualViewer, manualRenderer, manualCamera, 800, 620);
+      resizeRenderer(homeViewer, homeRenderer, homeCamera, 600, 480);
+    }
+
+    function resizeRenderer(viewer, targetRenderer, targetCamera, fallbackWidth, fallbackHeight) {
+      const width = viewer.clientWidth || fallbackWidth;
+      const height = viewer.clientHeight || fallbackHeight;
+      targetCamera.aspect = width / height;
+      targetCamera.updateProjectionMatrix();
+      targetRenderer.setSize(width, height);
+    }
+
+    function normalizeModelToGrid(model, brickDef) {
+      const firstBox = new THREE.Box3().setFromObject(model);
+      const firstSize = firstBox.getSize(new THREE.Vector3());
+      const scaleX = brickDef.width / firstSize.x;
+      const scaleZ = brickDef.depth / firstSize.z;
+      const scale = Math.min(scaleX, scaleZ);
+      model.scale.setScalar(scale);
+
+      const scaledBox = new THREE.Box3().setFromObject(model);
+      const scaledCenter = scaledBox.getCenter(new THREE.Vector3());
+      model.position.x -= scaledCenter.x;
+      model.position.z -= scaledCenter.z;
+
+      const bottomBox = new THREE.Box3().setFromObject(model);
+      model.position.y -= bottomBox.min.y;
+    }
+
+    function loadBrickTemplate(type) {
+      if (modelTemplates[type]) return Promise.resolve(modelTemplates[type]);
+      const brickDef = brickLibrary[type];
+      return new Promise((resolve, reject) => {
+        loader.load(
+          brickDef.file,
+          gltf => {
+            const template = gltf.scene;
+            template.traverse(child => {
+              if (child.isMesh) {
+                child.visible = true;
+                child.material = new THREE.MeshStandardMaterial({ color: 0xe53935, roughness: 0.45, metalness: 0.0 });
+              }
+            });
+            normalizeModelToGrid(template, brickDef);
+            modelTemplates[type] = template;
+            resolve(template);
+          },
+          undefined,
+          error => {
+            console.error(type + ' 모델을 불러오지 못했습니다:', error);
+            reject(error);
+          }
+        );
+      });
+    }
+
+    function loadSelectedBrickTemplate() {
+      if (!selectedBrick) return;
+      if (ghostBrick) {
+        buildScene.remove(ghostBrick);
+        ghostBrick = null;
+      }
+      loadBrickTemplate(selectedBrick.type).then(template => {
+        brickTemplate = template;
+        makeGhostBrick();
+      });
+    }
+
+    function cloneModel(source) {
+      const clone = source.clone(true);
+      clone.traverse(child => {
+        if (child.isMesh) child.material = child.material.clone();
+      });
+      return clone;
+    }
+
+    function createBrickInstance(template = brickTemplate) {
+      const group = new THREE.Group();
+      group.add(cloneModel(template));
+      return group;
+    }
+
+    function setModelMaterial(model, colorValue, opacity) {
+      model.traverse(child => {
+        if (child.isMesh) {
+          child.material = new THREE.MeshStandardMaterial({
+            color: colorValue,
+            roughness: 0.45,
+            metalness: 0.0,
+            transparent: opacity < 1,
+            opacity
+          });
+        }
+      });
+    }
+
+    function makeGhostBrick() {
+      if (!brickTemplate) return;
+      ghostBrick = createBrickInstance();
+      ghostBrick.rotation.y = THREE.MathUtils.degToRad(selectedRotation);
+      setModelMaterial(ghostBrick, selectedColor.value, 0.45);
+      ghostBrick.visible = false;
+      buildScene.add(ghostBrick);
+    }
+
+    function selectBrick(type, width, button) {
+      if (button.classList.contains('active')) {
+        brickBuildMode = false;
+        selectedBrick = null;
+        button.classList.remove('active');
+        if (ghostBrick) ghostBrick.visible = false;
+        lastGhostCell = null;
+        updateSelectionStatus();
+        return;
+      }
+      const nextBrick = brickLibrary[type];
+      if (!nextBrick) return;
+      brickBuildMode = true;
+      selectedBrick = { ...nextBrick };
+      selectedRotation = 0;
+      document.querySelectorAll('#build aside.panel:first-of-type .tool-list:first-of-type .tool-btn').forEach(btn => btn.classList.remove('active'));
+      button.classList.add('active');
+      updateSelectionStatus();
+      loadSelectedBrickTemplate();
+    }
+
+    function selectColor(value, name, button) {
+      selectedColor = { value, name };
+      document.querySelectorAll('.color-dot').forEach(btn => btn.classList.remove('active'));
+      button.classList.add('active');
+      if (ghostBrick && brickBuildMode && selectedBrick) setModelMaterial(ghostBrick, selectedColor.value, 0.45);
+      updateSelectionStatus();
+    }
+
+    function updateSelectionStatus() {
+      const status = document.getElementById('selectedBrickStatus');
+      if (!status) return;
+      status.textContent = (!brickBuildMode || !selectedBrick) ? '선택 없음' : selectedBrick.type + ' / ' + selectedColor.name + ' / ' + selectedRotation + '°';
+    }
+
+    function rotateSelectedBrick() {
+      if (!brickBuildMode || !selectedBrick) return;
+      selectedRotation = (selectedRotation + 90) % 360;
+      if (ghostBrick) ghostBrick.rotation.y = THREE.MathUtils.degToRad(selectedRotation);
+      updateSelectionStatus();
+    }
+
+    function setPlacementMode(mode) {
+      placementMode = mode;
+      const autoBtn = document.getElementById('placementAutoBtn');
+      const floorBtn = document.getElementById('placementFloorBtn');
+      const gapBtn = document.getElementById('placementGapBtn');
+      const text = document.getElementById('placementModeText');
+      if (autoBtn) autoBtn.classList.toggle('active', mode === 'auto');
+      if (floorBtn) floorBtn.classList.toggle('active', mode === 'floor');
+      if (gapBtn) gapBtn.classList.toggle('active', mode === 'gap');
+      if (text) {
+        if (mode === 'auto') text.textContent = '현재: 자동 쌓기';
+        if (mode === 'floor') text.textContent = '현재: 바닥에 놓기';
+        if (mode === 'gap') text.textContent = '현재: 빈틈에 넣기';
+      }
+    }
+
+    function cellKey(x, z) { return x + ',' + z; }
+    function getColumnTop(x, z) { return columnHeights.get(cellKey(x, z)) || { height: 0, canSupport: true }; }
+    function getCellHeight(x, z) { return getColumnTop(x, z).height; }
+    function setCellHeight(x, z, height, canSupport) { columnHeights.set(cellKey(x, z), { height, canSupport }); }
+    function getSelectedBrickHeight() { return selectedBrick ? selectedBrick.height : 1; }
+    function getCurrentFootprint() { return getFootprintForType(selectedBrick?.type, selectedRotation); }
+    function getCellPositionsForBrick(cellX, cellZ) { return getCellPositionsForType(selectedBrick.type, selectedRotation, cellX, cellZ); }
+    function getCellsForBrick(cellX, cellZ) { return getCellPositionsForBrick(cellX, cellZ).map(cell => cellKey(cell.x, cell.z)); }
+
+    function cellsOverlap(aCells, bCells) {
+      return aCells.some(a => bCells.some(b => a.x === b.x && a.z === b.z));
+    }
+
+    function yRangesOverlap(aStart, aEnd, bStart, bEnd) {
+      return aStart < bEnd - 0.001 && aEnd > bStart + 0.001;
+    }
+
+    function getTargetAutoHeight(cellX, cellZ) {
+      const cells = getCellPositionsForBrick(cellX, cellZ);
+      if (cells.length === 0) return 0;
+      return Math.max(...cells.map(cell => getCellHeight(cell.x, cell.z)));
+    }
+
+    function getCandidateHeightsForArea(cellX, cellZ) {
+      const cells = getCellPositionsForBrick(cellX, cellZ);
+      const heights = new Set([0]);
+      placedParts.forEach(part => {
+        if (cellsOverlap(cells, part.cellPositions)) heights.add(part.y + part.height);
+      });
+      return Array.from(heights).sort((a, b) => a - b);
+    }
+
+    function wouldOverlapAt(cellX, cellZ, targetY, height) {
+      const newCells = getCellPositionsForBrick(cellX, cellZ);
+      const newTop = targetY + height;
+      return placedParts.some(part => cellsOverlap(newCells, part.cellPositions) && yRangesOverlap(targetY, newTop, part.y, part.y + part.height));
+    }
+
+    function canStackAtHeight(cellX, cellZ, targetY) {
+      if (targetY <= 0.001) return true;
+      return getCellPositionsForBrick(cellX, cellZ).some(cell => {
+        const top = getColumnTop(cell.x, cell.z);
+        return Math.abs(top.height - targetY) < 0.001 && top.canSupport;
+      });
+    }
+
+    function getLowestAvailableHeight(cellX, cellZ) {
+      const brickHeight = getSelectedBrickHeight();
+      const candidates = getCandidateHeightsForArea(cellX, cellZ);
+      for (const y of candidates) {
+        if (wouldOverlapAt(cellX, cellZ, y, brickHeight)) continue;
+        if (canStackAtHeight(cellX, cellZ, y)) return y;
+      }
+      return getTargetAutoHeight(cellX, cellZ);
+    }
+
+    function getTargetHeightForBrick(cellX, cellZ) {
+      if (placementMode === 'floor') return 0;
+      if (placementMode === 'gap') return getLowestAvailableHeight(cellX, cellZ);
+      return getTargetAutoHeight(cellX, cellZ);
+    }
+
+    function canPlaceAt(cellX, cellZ) {
+      if (!selectedBrick) return false;
+      const footprint = getCurrentFootprint();
+      if (cellX < 0 || cellZ < 0 || cellX + footprint.width > GRID_SIZE || cellZ + footprint.depth > GRID_SIZE) return false;
+      const targetY = getTargetHeightForBrick(cellX, cellZ);
+      const brickHeight = getSelectedBrickHeight();
+      if (wouldOverlapAt(cellX, cellZ, targetY, brickHeight)) return false;
+      return canStackAtHeight(cellX, cellZ, targetY);
+    }
+
+    function markCells(cellX, cellZ, newHeight) {
+      getCellPositionsForBrick(cellX, cellZ).forEach(cell => {
+        const currentTop = getColumnTop(cell.x, cell.z);
+        if (newHeight >= currentTop.height) setCellHeight(cell.x, cell.z, newHeight, selectedBrick.canSupport !== false);
+      });
+    }
+
+    function rebuildColumnHeights() {
+      columnHeights.clear();
+      placedParts.forEach(part => {
+        part.cellPositions.forEach(cell => {
+          const current = getCellHeight(cell.x, cell.z);
+          const next = part.y + part.height;
+          if (next > current) setCellHeight(cell.x, cell.z, next, part.canSupport !== false);
+        });
+      });
+    }
+
+    function placeBrickOnGrid() {
+      if (!brickBuildMode || !selectedBrick || !brickTemplate || !lastGhostCell) return;
+      const cellX = lastGhostCell.x;
+      const cellZ = lastGhostCell.z;
+      if (!canPlaceAt(cellX, cellZ)) return;
+
+      const brick = createBrickInstance();
+      const id = Date.now().toString() + Math.random().toString(16).slice(2);
+      const cells = getCellsForBrick(cellX, cellZ);
+      const cellPositions = getCellPositionsForBrick(cellX, cellZ);
+      const targetY = getTargetHeightForBrick(cellX, cellZ);
+      const brickHeight = getSelectedBrickHeight();
+      const footprint = getCurrentFootprint();
+
+      brick.userData.placedBrick = true;
+      brick.userData.id = id;
+      brick.traverse(child => {
+        child.userData.placedBrick = true;
+        child.userData.id = id;
+      });
+
+      setModelMaterial(brick, selectedColor.value, 1);
+      brick.rotation.y = THREE.MathUtils.degToRad(selectedRotation);
+      brick.position.set(cellX - GRID_HALF + footprint.width / 2, targetY, cellZ - GRID_HALF + footprint.depth / 2);
+      buildScene.add(brick);
+
+      markCells(cellX, cellZ, targetY + brickHeight);
+      placedBrickObjects.push(brick);
+      placedParts.push({
+        id, type: selectedBrick.type, color: selectedColor.name, colorValue: selectedColor.value,
+        rotation: selectedRotation, cells, cellPositions, cellX, cellZ,
+        y: targetY, height: brickHeight, canSupport: selectedBrick.canSupport !== false, object: brick
+      });
+      updatePartsList();
+    }
+
+    function updatePartsList() {
+      const list = document.getElementById('partsList');
+      list.innerHTML = '';
+      if (placedParts.length === 0) {
+        list.innerHTML = '<div class="part-item"><span>아직 없습니다</span><span>0</span></div>';
+        return;
+      }
+      const counts = {};
+      placedParts.forEach(part => {
+        const key = part.color + ' ' + part.type;
+        counts[key] = (counts[key] || 0) + 1;
+      });
+      Object.keys(counts).forEach(key => {
+        const item = document.createElement('div');
+        item.className = 'part-item';
+        item.innerHTML = '<span>' + key + '</span><span>' + counts[key] + '</span>';
+        list.appendChild(item);
+      });
+    }
+
+    function hasSupport(part) {
+      if (part.y <= 0.001) return true;
+      return placedParts.some(other => {
+        if (other.id === part.id) return false;
+        const otherTop = other.y + other.height;
+        return Math.abs(otherTop - part.y) < 0.001 && cellsOverlap(part.cellPositions, other.cellPositions);
+      });
+    }
+
+    function removeFloatingBricks() {
+      let changed = true;
+      while (changed) {
+        changed = false;
+        const floatingParts = placedParts.filter(part => !hasSupport(part));
+        if (floatingParts.length > 0) {
+          floatingParts.forEach(part => {
+            buildScene.remove(part.object);
+            placedBrickObjects = placedBrickObjects.filter(object => object.userData.id !== part.id);
+          });
+          placedParts = placedParts.filter(part => !floatingParts.some(floating => floating.id === part.id));
+          changed = true;
+        }
+      }
+      rebuildColumnHeights();
+    }
+
+    function removePlacedBrickById(id) {
+      const part = placedParts.find(item => item.id === id);
+      if (!part) return;
+      buildScene.remove(part.object);
+      placedParts = placedParts.filter(item => item.id !== id);
+      placedBrickObjects = placedBrickObjects.filter(object => object.userData.id !== id);
+      removeFloatingBricks();
+      updatePartsList();
+    }
+
+    function clearBoard() {
+      placedParts.forEach(part => buildScene.remove(part.object));
+      placedParts = [];
+      placedBrickObjects = [];
+      columnHeights.clear();
+      updatePartsList();
+    }
+
+    function clearObjects(scene, objects) {
+      objects.forEach(object => scene.remove(object));
+      objects.length = 0;
+    }
+
+    function renderPartsToScene(parts, scene, objects, count = parts.length) {
+      clearObjects(scene, objects);
+      parts.slice(0, count).forEach(part => {
+        const template = modelTemplates[part.type];
+        if (!template) return;
+        const group = new THREE.Group();
+        const model = cloneModel(template);
+        group.add(model);
+        setModelMaterial(group, part.colorValue, 1);
+        group.rotation.y = THREE.MathUtils.degToRad(part.rotation || 0);
+        const footprint = getFootprintForType(part.type, part.rotation || 0);
+        group.position.set(part.cellX - GRID_HALF + footprint.width / 2, part.y, part.cellZ - GRID_HALF + footprint.depth / 2);
+        scene.add(group);
+        objects.push(group);
+      });
+    }
+
+    function fitCameraToObjects(targetCamera, targetControls, objects, distanceScale = 2.2) {
+      if (objects.length === 0) return;
+      const box = new THREE.Box3();
+      objects.forEach(object => box.expandByObject(object));
+      const center = box.getCenter(new THREE.Vector3());
+      const size = box.getSize(new THREE.Vector3());
+      const maxSize = Math.max(size.x, size.y, size.z, 4);
+      const distance = maxSize * distanceScale;
+      targetControls.target.copy(center);
+      targetCamera.position.set(center.x + distance, center.y + distance * 0.75, center.z + distance);
+      targetCamera.updateProjectionMatrix();
+      targetControls.update();
+    }
+
+    function getStageConfig() {
+      if (manualStageMode === 'main') {
+        return [
+          { id: 'main-1', start: 1, end: 25, title: '1단계 · 꽃잎판 만들기' },
+          { id: 'main-2', start: 26, end: 73, title: '2단계 · 꽃잎 얹기' },
+          { id: 'main-3', start: 74, end: 74, title: '3단계 · 완성!' }
+        ];
+      }
+
+      if (manualStageMode === 'second') {
+        return [
+          { id: 'second-1', start: 1, end: 9, title: '1단계 · 브이' },
+          { id: 'second-2', start: 10, end: 21, title: '2단계 · 채우기' },
+          { id: 'second-3', start: 22, end: 22, title: '3단계 · 완성!' }
+        ];
+      }
+
+      return [];
+    }
+
+    function getStageForStep(step) {
+      return getStageConfig().find(stage => step >= stage.start && step <= stage.end) || null;
+    }
+
+    function addStageDivider(list, stage) {
+      const divider = document.createElement('div');
+      const isCollapsed = collapsedStages[stage.id] === true;
+      divider.className = 'stage-divider' + (isCollapsed ? ' collapsed' : '');
+      divider.dataset.stageId = stage.id;
+      divider.innerHTML = '<span>' + stage.title + '</span><span class="stage-arrow">' + (isCollapsed ? '펼치기 ▾' : '접기 ▴') + '</span>';
+      divider.addEventListener('click', () => toggleManualStage(stage.id));
+      list.appendChild(divider);
+    }
+
+    function toggleManualStage(stageId) {
+      collapsedStages[stageId] = !collapsedStages[stageId];
+      updateManualTimeline();
+    }
+
+    function getManualStageText(step) {
+      if (step <= 0) return '시작 전';
+      const stage = getStageForStep(step);
+      return stage ? stage.title : '';
+    }
+
+    function updateManualTimeline() {
+      const timeline = document.getElementById('manualTimeline');
+      const orderList = document.getElementById('manualOrderList');
+      if (timeline) {
+        timeline.max = manualParts.length;
+        if (currentManualStep > manualParts.length) currentManualStep = manualParts.length;
+        timeline.value = currentManualStep;
+      }
+      if (orderList) {
+        orderList.innerHTML = '';
+        if (manualParts.length === 0) {
+          orderList.innerHTML = '<div class="part-item"><span>아직 없습니다</span><span>0</span></div>';
+        } else {
+          manualParts.forEach((part, index) => {
+            const stepNumber = index + 1;
+
+            const stage = getStageForStep(stepNumber);
+            if (stage && stepNumber === stage.start) {
+              addStageDivider(orderList, stage);
+            }
+
+            const item = document.createElement('div');
+            item.className = 'part-item';
+            if (stage) {
+              item.classList.add('stage-part');
+              item.dataset.stageId = stage.id;
+              if (collapsedStages[stage.id] === true) item.classList.add('is-collapsed');
+            }
+            item.innerHTML = '<span>' + String(stepNumber).padStart(2, '0') + '. ' + part.color + ' ' + part.type + '</span>';
+            orderList.appendChild(item);
+          });
+        }
+      }
+      renderManualStep(currentManualStep);
+    }
+
+    function setManualStep(step) {
+      currentManualStep = Math.max(0, Math.min(manualParts.length, step));
+      renderManualStep(currentManualStep);
+    }
+
+    function moveManualStep(amount) {
+      setManualStep(currentManualStep + amount);
+    }
+
+    function renderManualStep(step) {
+      renderPartsToScene(manualParts, manualScene, manualObjects, step);
+
+      const label = document.getElementById('manualStepLabel');
+      const currentPart = document.getElementById('manualCurrentPart');
+      const timeline = document.getElementById('manualTimeline');
+      if (label) label.textContent = step + ' / ' + manualParts.length;
+      if (timeline) timeline.value = step;
+
+      const stageLabel = document.getElementById('manualStageLabel');
+      if (stageLabel) stageLabel.textContent = getManualStageText(step);
+
+      if (currentPart) {
+        if (manualParts.length === 0) currentPart.textContent = '조립 순서가 없습니다';
+        else if (step === 0) currentPart.textContent = '시작 전';
+        else {
+          const part = manualParts[step - 1];
+          currentPart.textContent = part.color + ' ' + part.type;
+        }
+      }
+    }
+
+    function renderHomePreset() {
+      const key = getCurrentPresetKey();
+      const parts = presetModels[key];
+      renderPartsToScene(parts, homeScene, homeObjects, parts.length);
+      fitCameraToObjects(homeCamera, homeControls, homeObjects, 2.0);
+    }
+
+    function copyPartsList() {
+      if (placedParts.length === 0) {
+        navigator.clipboard.writeText('필요한 브릭이 없습니다');
+        return;
+      }
+      const counts = {};
+      placedParts.forEach(part => {
+        const key = part.color + ' ' + part.type;
+        counts[key] = (counts[key] || 0) + 1;
+      });
+      const lines = Object.keys(counts).map(key => key + ' x ' + counts[key]);
+      navigator.clipboard.writeText(lines.join(String.fromCharCode(10)));
+    }
+
+    function copyModelData() {
+      if (placedParts.length === 0) {
+        navigator.clipboard.writeText('[]');
+        alert('복사할 완성품 데이터가 없습니다. 먼저 브릭을 배치해 주십시오.');
+        return;
+      }
+      const modelData = placedParts.map(part => storedCopy(part));
+      navigator.clipboard.writeText(JSON.stringify(modelData, null, 2));
+      alert('완성품 데이터가 복사되었습니다.');
+    }
+
+    function updateGhostBrick(event) {
+      if (!ghostBrick) return;
+      if (!brickBuildMode || !selectedBrick) {
+        ghostBrick.visible = false;
+        lastGhostCell = null;
+        return;
+      }
+
+      const rect = renderer.domElement.getBoundingClientRect();
+      mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(mouse, camera);
+      const hit = raycaster.ray.intersectPlane(groundPlane, intersectionPoint);
+      if (!hit) {
+        ghostBrick.visible = false;
+        lastGhostCell = null;
+        return;
+      }
+      if (intersectionPoint.x < -GRID_HALF || intersectionPoint.x > GRID_HALF || intersectionPoint.z < -GRID_HALF || intersectionPoint.z > GRID_HALF) {
+        ghostBrick.visible = false;
+        lastGhostCell = null;
+        return;
+      }
+
+      const rawCellX = Math.floor(intersectionPoint.x + GRID_HALF);
+      const rawCellZ = Math.floor(intersectionPoint.z + GRID_HALF);
+      const footprint = getCurrentFootprint();
+      const cellX = Math.max(0, Math.min(GRID_SIZE - footprint.width, rawCellX));
+      const cellZ = Math.max(0, Math.min(GRID_SIZE - footprint.depth, rawCellZ));
+      const targetY = getTargetHeightForBrick(cellX, cellZ);
+      lastGhostCell = { x: cellX, z: cellZ };
+
+      ghostBrick.rotation.y = THREE.MathUtils.degToRad(selectedRotation);
+      ghostBrick.position.set(cellX - GRID_HALF + footprint.width / 2, targetY, cellZ - GRID_HALF + footprint.depth / 2);
+      ghostBrick.visible = true;
+      setModelMaterial(ghostBrick, canPlaceAt(cellX, cellZ) ? selectedColor.value : 0x777777, canPlaceAt(cellX, cellZ) ? 0.45 : 0.25);
+    }
+
+    function getClickedPlacedBrickId(event) {
+      if (placedBrickObjects.length === 0) return null;
+      const rect = renderer.domElement.getBoundingClientRect();
+      mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(mouse, camera);
+      const intersects = raycaster.intersectObjects(placedBrickObjects, true);
+      if (intersects.length === 0) return null;
+      let object = intersects[0].object;
+      while (object) {
+        if (object.userData && object.userData.placedBrick && object.userData.id) return object.userData.id;
+        object = object.parent;
+      }
+      return null;
+    }
+
+    renderer.domElement.addEventListener('pointermove', updateGhostBrick);
+    renderer.domElement.addEventListener('pointerdown', event => {
+      if (event.button === 0) pointerDownPosition = { x: event.clientX, y: event.clientY };
+    });
+    renderer.domElement.addEventListener('pointerup', event => {
+      if (event.button !== 0 || !pointerDownPosition) return;
+      const dx = Math.abs(event.clientX - pointerDownPosition.x);
+      const dy = Math.abs(event.clientY - pointerDownPosition.y);
+      pointerDownPosition = null;
+      if (dx >= 4 || dy >= 4) return;
+      if (!brickBuildMode || !selectedBrick) {
+        const clickedBrickId = getClickedPlacedBrickId(event);
+        if (clickedBrickId) removePlacedBrickById(clickedBrickId);
+        return;
+      }
+      placeBrickOnGrid();
+    });
+
+    window.addEventListener('keydown', event => {
+      if (event.key === 'r' || event.key === 'R') rotateSelectedBrick();
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      manualControls.update();
+      homeControls.update();
+      renderer.render(buildScene, camera);
+      manualRenderer.render(manualScene, manualCamera);
+      homeRenderer.render(homeScene, homeCamera);
+    }
+
+    window.addEventListener('resize', resizeThreeViewer);
+
+    loadSavedModels();
+
+    Promise.all(Object.keys(brickLibrary).map(loadBrickTemplate)).then(() => {
+      loadSelectedBrickTemplate();
+      manualParts = cloneStoredParts(presetModels[getCurrentPresetKey()]);
+      currentManualStep = manualParts.length;
+      updateSelectionStatus();
+      updatePartsList();
+      updateManualTimeline();
+      updateHomePresetLabel();
+      renderHomePreset();
+      resizeThreeViewer();
+    });
+
+    resizeThreeViewer();
+    animate();
+
+    window.showPage = showPage;
+    window.showPresetManual = showPresetManual;
+    window.changeHomePreset = changeHomePreset;
+    window.selectBrick = selectBrick;
+    window.selectColor = selectColor;
+    window.clearBoard = clearBoard;
+    window.copyPartsList = copyPartsList;
+    window.copyModelData = copyModelData;
+    window.rotateSelectedBrick = rotateSelectedBrick;
+    window.setPlacementMode = setPlacementMode;
+    window.setManualStep = setManualStep;
+    window.moveManualStep = moveManualStep;
+    window.uploadBuildToManual = uploadBuildToManual;
+    window.saveBuildAsPreset = saveBuildAsPreset;
+    window.deleteCurrentSavedPreset = deleteCurrentSavedPreset;
+  </script>
+</body>
+</html>
